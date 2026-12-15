@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warframe Weekly Riven Market (PC)</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-hover: #1a2336;
+      --border: #1f2937;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.15);
+      --gold: #f59e0b;
+      --purple: #a855f7;
+      --green: #10b981;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .dot.live {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .controls input,
+    .controls select,
+    .controls button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .controls input {
+      flex: 1 1 260px;
+    }
+
+    .controls input:focus,
+    .controls select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .controls button {
+      cursor: pointer;
+      background: #162236;
+      border-color: #263854;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .controls button:hover {
+      background: #1d2d47;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      background: #0d1320;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    thead th:hover {
+      color: var(--accent);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: var(--surface-hover);
+    }
+
+    td {
+      padding: 12px 16px;
+      white-space: nowrap;
+    }
+
+    .weapon-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+    }
+
+    .tag.veiled {
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+    }
+
+    .roll-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .roll-unrolled {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+
+    .roll-rerolled {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    .plat {
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .plat-highlight {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>WARFRAME // WEEKLY RIVEN MARKET (PC)</h1>
+        <p>Live weekly trade telemetry from Digital Extremes' official PC Riven dataset</p>
+      </div>
+      <div class="badge-status">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">Fetching weeklyRivensPC.json...</span>
+      </div>
+    </header>
+
+    <div class="error-banner" id="error-banner"></div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Matching Entries</div>
+        <div class="stat-value" id="stat-count">--</div>
+        <div class="stat-sub" id="stat-total">Out of -- total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Highest Avg Price</div>
+        <div class="stat-value" id="stat-top-price">--</div>
+        <div class="stat-sub" id="stat-top-weapon">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Highest Trade Share</div>
+        <div class="stat-value" id="stat-top-pop">--</div>
+        <div class="stat-sub" id="stat-pop-weapon">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Filtered Median Avg</div>
+        <div class="stat-value" id="stat-median">--</div>
+        <div class="stat-sub">Platinum (Avg)</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="search-input" placeholder="Search weapon or Riven type (e.g., Torid, Glaive, Melee)..." />
+      <select id="type-filter">
+        <option value="ALL">All Riven Types</option>
+      </select>
+      <select id="roll-filter">
+        <option value="ALL">Unrolled & Rerolled</option>
+        <option value="UNROLLED">Unrolled Only</option>
+        <option value="REROLLED">Rerolled Only</option>
+      </select>
+      <select id="sort-select">
+        <option value="pop-desc">Sort: Popularity (High → Low)</option>
+        <option value="avg-desc">Sort: Avg Price (High → Low)</option>
+        <option value="avg-asc">Sort: Avg Price (Low → High)</option>
+        <option value="median-desc">Sort: Median Price (High → Low)</option>
+        <option value="max-desc">Sort: Max Price (High → Low)</option>
+        <option value="name-asc">Sort: Weapon Name (A → Z)</option>
+      </select>
+      <button id="refresh-btn" title="Reload live JSON">Refresh</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="name">Weapon / Item</th>
+            <th data-sort="itemType">Riven Type</th>
+            <th data-sort="rerolled">Roll State</th>
+            <th data-sort="pop">Popularity</th>
+            <th data-sort="avg">Avg (p)</th>
+            <th data-sort="median">Median (p)</th>
+            <th data-sort="min">Min (p)</th>
+            <th data-sort="max">Max (p)</th>
+            <th data-sort="stddev">Std Dev</th>
+          </tr>
+        </thead>
+        <tbody id="riven-tbody">
+          <tr>
+            <td colspan="9" class="empty-state">Loading weekly Riven data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Data source: <a href="https://www-static.warframe.com/repos/weeklyRivensPC.json" target="_blank" rel="noopener">www-static.warframe.com/repos/weeklyRivensPC.json</a>
+    </footer>
+  </div>
+
+  <script>
+    const DATA_URL = 'https://www-static.warframe.com/repos/weeklyRivensPC.json';
+    // Fallback CORS proxy if direct browser fetch is blocked by origin policy
+    const CORS_FALLBACK_URL = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(DATA_URL);
+
+    let allRivens = [];
+
+    const elSearch = document.getElementById('search-input');
+    const elType = document.getElementById('type-filter');
+    const elRoll = document.getElementById('roll-filter');
+    const elSort = document.getElementById('sort-select');
+    const elTbody = document.getElementById('riven-tbody');
+    const elStatusDot = document.getElementById('status-dot');
+    const elStatusText = document.getElementById('status-text');
+    const elError = document.getElementById('error-banner');
+
+    function formatPlat(val) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+      return Number(val).toLocaleString(undefined, { maximumFractionDigits: 1 }) + 'p';
+    }
+
+    function formatPop(val) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+      return Number(val).toFixed(2) + '%';
+    }
+
+    function normalizeRecord(raw) {
+      const name = raw.compatibility || 'Veiled Riven';
+      const isVeiled = !raw.compatibility;
+      return {
+        name,
+        isVeiled,
+        itemType: raw.itemType || 'Unknown',
+        rerolled: Boolean(raw.rerolled),
+        pop: Number(raw.pop ?? 0),
+        avg: Number(raw.avg ?? 0),
+        median: Number(raw.median ?? 0),
+        min: Number(raw.min ?? 0),
+        max: Number(raw.max ?? 0),
+        stddev: Number(raw.stddev ?? 0)
+      };
+    }
+
+    function populateTypeDropdown(items) {
+      const current = elType.value;
+      const types = Array.from(new Set(items.map(i => i.itemType))).sort();
+      elType.innerHTML = '<option value="ALL">All Riven Types</option>' +
+        types.map(t => `<option value="${t}">${t}</option>`).join('');
+      if (types.includes(current)) {
+        elType.value = current;
+      }
+    }
+
+    function updateSummaryCards(filtered) {
+      document.getElementById('stat-count').textContent = filtered.length.toLocaleString();
+      document.getElementById('stat-total').textContent = `Out of ${allRivens.length.toLocaleString()} total entries`;
+
+      if (filtered.length === 0) {
+        document.getElementById('stat-top-price').textContent = '—';
+        document.getElementById('stat-top-weapon').textContent = 'No matches';
+        document.getElementById('stat-top-pop').textContent = '—';
+        document.getElementById('stat-pop-weapon').textContent = 'No matches';
+        document.getElementById('stat-median').textContent = '—';
+        return;
+      }
+
+      const topPriceItem = filtered.reduce((best, cur) => cur.avg > best.avg ? cur : best, filtered[0]);
+      document.getElementById('stat-top-price').textContent = formatPlat(topPriceItem.avg);
+      document.getElementById('stat-top-weapon').textContent = `${topPriceItem.name} (${topPriceItem.rerolled ? 'Rerolled' : 'Unrolled'})`;
+
+      const topPopItem = filtered.reduce((best, cur) => cur.pop > best.pop ? cur : best, filtered[0]);
+      document.getElementById('stat-top-pop').textContent = formatPop(topPopItem.pop);
+      document.getElementById('stat-pop-weapon').textContent = `${topPopItem.name} (${topPopItem.rerolled ? 'Rerolled' : 'Unrolled'})`;
+
+      const sortedAvg = [...filtered].map(i => i.avg).sort((a, b) => a - b);
+      const mid = Math.floor(sortedAvg.length / 2);
+      const medianAvg = sortedAvg.length % 2 !== 0
+        ? sortedAvg[mid]
+        : (sortedAvg[mid - 1] + sortedAvg[mid]) / 2;
+      document.getElementById('stat-median').textContent = formatPlat(medianAvg);
+    }
+
+    function render() {
+      const query = elSearch.value.trim().toLowerCase();
+      const typeVal = elType.value;
+      const rollVal = elRoll.value;
+      const sortVal = elSort.value;
+
+      let filtered = allRivens.filter(item => {
+        if (typeVal !== 'ALL' && item.itemType !== typeVal) return false;
+        if (rollVal === 'UNROLLED' && item.rerolled) return false;
+        if (rollVal === 'REROLLED' && !item.rerolled) return false;
+        if (query) {
+          const hay = `${item.name} ${item.itemType}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        switch (sortVal) {
+          case 'avg-desc': return b.avg - a.avg;
+          case 'avg-asc': return a.avg - b.avg;
+          case 'median-desc': return b.median - a.median;
+          case 'max-desc': return b.max - a.max;
+          case 'name-asc': return a.name.localeCompare(b.name);
+          case 'pop-desc':
+          default: return b.pop - a.pop;
+        }
+      });
+
+      updateSummaryCards(filtered);
+
+      if (filtered.length === 0) {
+        elTbody.innerHTML = '<tr><td colspan="9" class="empty-state">No Riven records match your current filters.</td></tr>';
+        return;
+      }
+
+      elTbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td class="weapon-name">
+            ${item.name}
+            ${item.isVeiled ? '<span class="tag veiled" style="margin-left:6px;">Veiled</span>' : ''}
+          </td>
+          <td><span class="tag">${item.itemType}</span></td>
+          <td>
+            <span class="roll-badge ${item.rerolled ? 'roll-rerolled' : 'roll-unrolled'}">
+              ${item.rerolled ? 'Rerolled' : 'Unrolled'}
+            </span>
+          </td>
+          <td>${formatPop(item.pop)}</td>
+          <td class="plat-highlight">${formatPlat(item.avg)}</td>
+          <td class="plat">${formatPlat(item.median)}</td>
+          <td>${formatPlat(item.min)}</td>
+          <td>${formatPlat(item.max)}</td>
+          <td style="color: var(--muted);">±${item.stddev.toFixed(1)}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadRivens() {
+      elError.style.display = 'none';
+      elStatusDot.classList.remove('live');
+      elStatusText.textContent = 'Fetching weeklyRivensPC.json...';
+
+      try {
+        let response;
+        try {
+          response = await fetch(DATA_URL);
+          if (!response.ok) throw new Error('Direct fetch returned ' + response.status);
+        } catch (directErr) {
+          response = await fetch(CORS_FALLBACK_URL);
+          if (!response.ok) throw new Error('Proxy fetch returned ' + response.status);
+        }
+
+        const json = await response.json();
+        if (!Array.isArray(json)) throw new Error('Unexpected JSON structure');
+
+        allRivens = json.map(normalizeRecord);
+        populateTypeDropdown(allRivens);
+        render();
+
+        elStatusDot.classList.add('live');
+        elStatusText.textContent = `Live • ${allRivens.length.toLocaleString()} records loaded`;
+      } catch (err) {
+        elStatusText.textContent = 'Failed to load feed';
+        elError.style.display = 'block';
+        elError.textContent = `Could not load weeklyRivensPC.json (${err.message}). If opening directly from disk, serve via GitHub Pages or a local web server.`;
+        elTbody.innerHTML = '<tr><td colspan="9" class="empty-state">Unable to retrieve live Riven data.</td></tr>';
+      }
+    }
+
+    // Column header quick-sorting
+    document.querySelectorAll('thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        const map = {
+          name: 'name-asc',
+          pop: 'pop-desc',
+          avg: 'avg-desc',
+          median: 'median-desc',
+          max: 'max-desc'
+        };
+        if (map[key]) {
+          elSort.value = map[key];
+          render();
+        }
+      });
+    });
+
+    elSearch.addEventListener('input', render);
+    elType.addEventListener('change', render);
+    elRoll.addEventListener('change', render);
+    elSort.addEventListener('change', render);
+    document.getElementById('refresh-btn').addEventListener('click', loadRivens);
+
+    loadRivens();
+  </script>
+</body>
+</html>
